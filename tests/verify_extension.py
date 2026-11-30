@@ -12,7 +12,9 @@ R["op"] = list(bpy.ops.object.add_array_plus())
 R["modifier"] = [(m.name, m.type, m.node_group.name if m.node_group else None) for m in ob.modifiers]
 ng = bpy.data.node_groups["Array Plus"]
 ids = {i.name: i.identifier for i in ng.interface.items_tree if i.item_type == "SOCKET" and i.in_out == "INPUT"}
-P = ob.modifiers[-1].properties.inputs
+import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from _compat import modifier_inputs, menu_item_names
+P = modifier_inputs(ob.modifiers[-1])
 bpy.ops.curve.primitive_bezier_circle_add(radius=1.0); circ = bpy.context.object
 getattr(P, ids["Shape"]).value = "Curve"; getattr(P, ids["Curve Object"]).value = circ
 getattr(P, ids["Count Method"]).value = "Count & Spacing"; getattr(P, ids["Count"]).value = 10
@@ -20,5 +22,5 @@ getattr(P, ids["Gap"]).value = 0.001
 bpy.context.view_layer.update()
 ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
 R["verts"] = len(ev.vertices); R["copies"] = len(ev.vertices) // 8
-R["count_method_items"] = [e.identifier for e in getattr(P, ids["Count Method"]).bl_rna.properties["value"].enum_items]
+R["count_method_items"] = menu_item_names(ob.modifiers[-1], ids["Count Method"])
 print("JSON>>" + json.dumps(R))

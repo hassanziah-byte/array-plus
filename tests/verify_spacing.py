@@ -33,7 +33,9 @@ def make_line(length=1.0):
 
 bar = make_bar(); circ = make_circle(); line = make_line(1.0)
 mod = bar.modifiers.new("Array", "NODES"); mod.node_group = ng
-P = mod.properties.inputs
+import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from _compat import modifier_inputs
+P = modifier_inputs(mod)
 def setin(**kw):
     for k, v in kw.items():
         getattr(P, ids[k.replace("_", " ")]).value = v

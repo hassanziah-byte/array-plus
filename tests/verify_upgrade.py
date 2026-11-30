@@ -14,7 +14,9 @@ bpy.ops.mesh.primitive_cube_add(size=0.1); ob = bpy.context.object
 bpy.ops.curve.primitive_bezier_circle_add(radius=1); circ = bpy.context.object
 md = ob.modifiers.new("Array Plus", "NODES"); md.node_group = old
 def ids(ng): return {i.name: i.identifier for i in ng.interface.items_tree if i.item_type == "SOCKET" and i.in_out == "INPUT"}
-I = ids(old); P = md.properties.inputs
+import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from _compat import modifier_inputs, menu_item_names
+I = ids(old); P = modifier_inputs(md)
 vals = {"Shape": "Curve", "Count Method": "Count & Spacing", "Count": 7, "Gap": 0.003, "Start Offset": 0.02}
 for k, v in vals.items(): getattr(P, I[k]).value = v
 getattr(P, I["Curve Object"]).value = circ
@@ -22,7 +24,7 @@ getattr(P, I["Curve Object"]).value = circ
 spec = importlib.util.spec_from_file_location("ext", os.path.join(ext_dir, "__init__.py"))
 ext = importlib.util.module_from_spec(spec); spec.loader.exec_module(ext)
 new = ext.get_group()
-I2 = ids(new); P = md.properties.inputs
+I2 = ids(new); P = modifier_inputs(md)
 after = {k: getattr(P, I2[k]).value for k in vals}
 print("JSON>>" + json.dumps({"before": vals, "after": after, "version": md.node_group.get("array_plus_version"),
                              "groups": [g.name for g in bpy.data.node_groups]}))

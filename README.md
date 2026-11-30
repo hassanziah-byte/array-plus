@@ -1,7 +1,7 @@
 # Array Plus
 
 **Blender's Geometry Nodes Array modifier with exact spacing along curves, per-copy transforms and axis lock.**
-For Blender 5.3+ · Free & open source (GPL-3.0-or-later)
+For Blender 4.5 LTS and newer (tested on 4.5 and 5.3) · Free & open source (GPL-3.0-or-later)
 
 ![10 copies with a 1 mm gap covering exactly half a circle](docs/images/count_spacing_half_circle.png)
 
@@ -19,11 +19,11 @@ Array Plus keeps everything the stock Array does (Line, Circle, Curve and Transf
 
 ### Drag & drop (recommended)
 
-**Drag this link into any Blender 5.3+ window:**
+**Drag this link into any Blender 4.5+ window:**
 
-[![Drag into Blender to install](https://img.shields.io/badge/Drag%20into%20Blender-Install%20Array%20Plus%201.1.0-E87D0D?style=for-the-badge&logo=blender&logoColor=white)](https://github.com/hassanziah-byte/array-plus/releases/download/v1.1.0/array_plus-1.1.0.zip?repository=https%3A%2F%2Fgithub.com%2Fhassanziah-byte%2Farray-plus%2Freleases%2Flatest%2Fdownload%2Findex.json&blender_version_min=5.3.0)
+[![Drag into Blender to install](https://img.shields.io/badge/Drag%20into%20Blender-Install%20Array%20Plus%201.2.0-E87D0D?style=for-the-badge&logo=blender&logoColor=white)](https://github.com/hassanziah-byte/array-plus/releases/download/v1.2.0/array_plus-1.2.0.zip?repository=https%3A%2F%2Fgithub.com%2Fhassanziah-byte%2Farray-plus%2Freleases%2Flatest%2Fdownload%2Findex.json&blender_version_min=4.5.0)
 
-or this text link: **[Array Plus 1.1.0 for Blender](https://github.com/hassanziah-byte/array-plus/releases/download/v1.1.0/array_plus-1.1.0.zip?repository=https%3A%2F%2Fgithub.com%2Fhassanziah-byte%2Farray-plus%2Freleases%2Flatest%2Fdownload%2Findex.json&blender_version_min=5.3.0)**
+or this text link: **[Array Plus 1.2.0 for Blender](https://github.com/hassanziah-byte/array-plus/releases/download/v1.2.0/array_plus-1.2.0.zip?repository=https%3A%2F%2Fgithub.com%2Fhassanziah-byte%2Farray-plus%2Freleases%2Flatest%2Fdownload%2Findex.json&blender_version_min=4.5.0)**
 
 > **First install: drag & drop twice.**
 > 1. **First drop:** Blender asks to add the **Array Plus repository** (and to allow online access if it's off). Accept it.
@@ -86,6 +86,10 @@ Works with all Curve count methods (Count, Distance, Count & Spacing).
 - **Beveled/extruded curves don't work as the Curve Object.** A curve with Bevel or Extrude evaluates to a mesh. Use an un-beveled copy as the path (this is the same with the stock Array).
 - Edge-to-Edge spacing uses each copy's length along the curve including Local Rotation and Copy Scale, but not Copy Rotation, so large Copy Rotation values can make copies overlap.
 - Updating: adding the modifier from a newer Array Plus upgrades older Array Plus node groups in your .blend in place. Modifier values are kept.
+
+### Blender 4.5
+
+Everything works the same in Blender 4.5 LTS: same results, same panels. One cosmetic difference: Blender 5.x hides inputs the current mode doesn't use (e.g. **Gap** in plain Count mode); 4.5 can't do that, so all inputs stay visible there.
 
 ## Build from source
 

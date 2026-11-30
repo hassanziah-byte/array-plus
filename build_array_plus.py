@@ -14,7 +14,7 @@ import bpy, sys, os
 SRC_GROUP = "Array"
 NEW_GROUP = "Array Plus"
 MODE_NAME = "Count & Spacing"
-GROUP_VERSION = 5  # bump on every node-group change (v1 Count & Spacing, v2 Copy Transform, v3 Location Lock, v4 per-point Axis Lock, v5 extend past curve end)
+GROUP_VERSION = 6  # bump on every node-group change (v1 Count & Spacing, v2 Copy Transform, v3 Location Lock, v4 per-point Axis Lock, v5 extend past curve end, v6 Blender 4.5 compatible)
 
 
 def redirect(ng, from_socket, new_from):
@@ -291,6 +291,34 @@ def build(ng):
     for s in gi.outputs: s.hide = not s.is_linked
 
 
+def replace_menu_item_outputs(ng):
+    """Blender 4.5 compatibility. Menu Switch nodes in 5.x also output one True/False socket per item;
+    4.5 doesn't have those outputs and silently drops their links when it reads the file. Replace each
+    used per-item output with "Menu Switch output == that item's value" (a Compare node, which 4.5 has).
+    A second Menu Switch on the same menu input is NOT an option: two menu definitions on one input
+    conflict and the menu shows no choices. Returns the number of replaced outputs."""
+    replaced = 0
+    for ms in [n for n in ng.nodes if n.bl_idname == "GeometryNodeMenuSwitch"]:
+        main_out = ms.outputs[0]
+        used = [o for o in ms.outputs if o != main_out and o.is_linked and o.name in [e.name for e in ms.enum_items]]
+        if not used:
+            continue
+        assert ms.data_type == "INT", (ms.name, ms.data_type)
+        vals = {e.name: ms.inputs[e.name] for e in ms.enum_items}
+        assert not any(s.is_linked for s in vals.values()), ms.name
+        assert len({s.default_value for s in vals.values()}) == len(vals), (ms.name, "item values must be distinct")
+        for out in used:
+            c = ng.nodes.new("FunctionNodeCompare")
+            c.data_type, c.operation = "INT", "EQUAL"
+            c.label = "Is " + out.name
+            c.location = (ms.location.x + 220, ms.location.y - 180 * (replaced + 1))
+            ng.links.new(main_out, c.inputs["A"] if "A" in c.inputs else c.inputs[2])
+            c.inputs["B"].default_value = vals[out.name].default_value
+            assert redirect(ng, out, c.outputs[0]) >= 1
+            replaced += 1
+    return replaced
+
+
 def main():
     a = sys.argv[sys.argv.index("--") + 1:]
     if len(a) == 1:
@@ -304,6 +332,8 @@ def main():
     ng = bpy.data.node_groups[SRC_GROUP]
     ng.name = NEW_GROUP
     build(ng)
+    for g in [ng] + [n.node_tree for n in ng.nodes if getattr(n, "node_tree", None)]:
+        print("4.5 compat:", g.name, "menu item outputs replaced:", replace_menu_item_outputs(g))
     ng["array_plus_version"] = GROUP_VERSION  # the add-on upgrades older copies found in a .blend
 
     # Clean, portable output: replace every group with a fresh copy (drops the appended-from link that

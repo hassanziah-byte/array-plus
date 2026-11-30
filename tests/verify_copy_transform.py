@@ -23,7 +23,9 @@ sp.points[0].co = (0, 0, 0, 1); sp.points[1].co = (5, 0, 0, 1)
 line = bpy.data.objects.new("Line", cu); bpy.context.scene.collection.objects.link(line)
 
 mod = bar.modifiers.new("A", "NODES"); mod.node_group = ng
-P = mod.properties.inputs
+import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from _compat import modifier_inputs
+P = modifier_inputs(mod)
 DEFAULTS = dict(Shape="Curve", Count_Method="Count & Spacing", Count=5, Gap=0.01, Edge_to_Edge=True, Start_Offset=0.5,
                 Realize_Instances=True, Align_Rotation=False, Accumulate=True,
                 Copy_Offset=(0, 0, 0), Copy_Rotation=(0, 0, 0), Copy_Scale=(1, 1, 1))
@@ -74,6 +76,6 @@ R["aligned_offset_y_ctr"] = [[r(ctr(c).y), r(ctr(c).z)] for c in cs][:2]
 vis = {}
 for m in ("Count", "Count & Spacing"):
     getattr(P, ids["Count Method"]).value = m; bpy.context.view_layer.update()
-    vis[m] = {k: bool(mod.is_input_used(ids[k])) for k in ("Accumulate", "Copy Offset", "Copy Rotation", "Copy Scale")}
+    vis[m] = {k: bool(mod.is_input_used(ids[k])) for k in ("Accumulate", "Copy Offset", "Copy Rotation", "Copy Scale")} if hasattr(mod, "is_input_used") else "n/a (Blender < 5)"
 R["input_used"] = vis
 print("JSON>>" + json.dumps(R))

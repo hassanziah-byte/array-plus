@@ -18,7 +18,9 @@ bp = circ.data.splines[0].bezier_points[1]
 bp.co.z += 0.4; bp.handle_left.z += 0.4; bp.handle_right.z += 0.4  # lift one point (like your front point)
 
 mod = bar.modifiers.new("A", "NODES"); mod.node_group = ng
-P = mod.properties.inputs
+import os as _os; sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from _compat import modifier_inputs
+P = modifier_inputs(mod)
 getattr(P, ids["Curve Object"]).value = circ
 def setin(**kw):
     for k, v in kw.items(): getattr(P, ids[k.replace("_", " ")]).value = v
